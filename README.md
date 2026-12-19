@@ -81,9 +81,10 @@ launchers and the zips are called `symjascript`.
 
 ## The Symja dependency
 
-`symjascript` depends on three Symja modules at version `${symja.version}` (`3.3.0-SNAPSHOT`):
-`matheclipse-core`, `matheclipse-image` and `matheclipse-graphtheory`. The pom declares two
-snapshot repositories to resolve them without a local Symja checkout:
+`symjascript` depends on five Symja modules at version `${symja.version}` (`3.3.0-SNAPSHOT`):
+`matheclipse-core`, `matheclipse-image`, `matheclipse-graphtheory`, `matheclipse-internal` and
+`matheclipse-dataset`. The pom declares two snapshot repositories to resolve them without a local
+Symja checkout:
 
 - `central.sonatype.com/repository/maven-snapshots` for the Symja snapshots
 - `packages.orekit.org/repository/maven-snapshots` for `hipparchus 4.1-SNAPSHOT`, which Symja
@@ -98,10 +99,10 @@ git clone https://github.com/axkr/symja_android_library.git
 git clone https://github.com/axkr/symjascript.git
 
 cd symja_android_library/symja_android_library
-mvn -pl matheclipse-core,matheclipse-image,matheclipse-graphtheory -am install -DskipTests
+mvn -pl matheclipse-core,matheclipse-image,matheclipse-graphtheory,matheclipse-internal,matheclipse-dataset -am install -DskipTests
 ```
 
-`-am` also builds the modules those three need (parser, external, logging, gpl, script). Keep
+`-am` also builds the modules those five need (parser, external, logging, gpl, script). Keep
 the two clones side by side: the WLJS scripts expect `symja_android_library` next to this
 repository.
 
@@ -112,10 +113,9 @@ Two traps when working against a local Symja:
   against the old core.
 - **Regenerated symbol tables need a clean build.** Adding a built-in symbol renumbers the
   constants in `matheclipse-core`'s `ID.java`, and those constants are compiled into every
-  module that uses them. After such a change install with `clean`, and include image and
-  graphtheory:
+  module that uses them. After such a change install with `clean`, and include all five modules:
   ```bash
-  mvn -pl matheclipse-core,matheclipse-image,matheclipse-graphtheory -am clean install -DskipTests
+  mvn -pl matheclipse-core,matheclipse-image,matheclipse-graphtheory,matheclipse-internal,matheclipse-dataset -am clean install -DskipTests
   ```
   An incremental build leaves the dependent modules pointing at the wrong symbols.
 
@@ -135,8 +135,8 @@ This compiles, runs the tests and produces:
 | file in `target/` | size | what it is |
 |---|---|---|
 | `matheclipse-console-3.3.0-SNAPSHOT.jar` | 35 KB | the console classes only |
-| `matheclipse-console-3.3.0-SNAPSHOT-all.jar` | 48 MB | **uber jar**: every dependency, `java -jar` runnable |
-| `symjascript-3.3.0-SNAPSHOT.zip` | 44 MB | **portable distribution** (see [Installing](#installing)) |
+| `matheclipse-console-3.3.0-SNAPSHOT-all.jar` | 122 MB | **uber jar**: every dependency, `java -jar` runnable |
+| `symjascript-3.3.0-SNAPSHOT.zip` | 112 MB | **portable distribution** (see [Installing](#installing)) |
 | `appassembler/bin/symjascript` (+ `.bat`) | | **development launcher** over `appassembler/lib/*.jar` |
 
 - Add `-DskipTests` to skip the tests, and `-o` to build offline once `~/.m2` is filled.
@@ -164,7 +164,7 @@ mvn -Pnative verify -DskipTests           # binary and its zip
 
 | file in `target/` | size | built by |
 |---|---|---|
-| `symjascript` | ~170 MB | `-Pnative package` |
+| `symjascript` | ~240 MB | `-Pnative package` |
 | `symjascript-3.3.0-SNAPSHOT-<os>-<arch>.zip` | ~66 MB | `-Pnative verify` |
 
 The `native` profile also builds everything from the jar build. A native build takes about
@@ -195,6 +195,7 @@ Reflection and resources that native-image cannot discover are declared in
 | console | `src/main/resources/META-INF/native-image/org.matheclipse/matheclipse-console/` | JLine and Jansi terminal providers, native libraries, capability files |
 | matheclipse-core | `.../org.matheclipse/matheclipse-core/` | rule classes loaded by name, apfloat builder factories, resources such as documentation, units and colour data |
 | matheclipse-graphtheory | `.../org.matheclipse/matheclipse-graphtheory/` | the edge constructors JGraphT creates reflectively |
+| matheclipse-dataset | `.../org.matheclipse/matheclipse-dataset/` | the country and city tables, the XMLBeans classes and schemas of XLSX workbooks |
 
 Libraries covered by the GraalVM reachability metadata repository are handled automatically
 (`metadataRepository` is enabled). When a function works in the jar but not in the native
@@ -389,7 +390,7 @@ symjascript -code 'Plot[Sin[x],{x,0,10}]' -format SVG > plot.svg
 
 | kind | formats | notes |
 |---|---|---|
-| text | `SVG`, `Base64`, `ExpressionJSON`, `Table` | produced by `ExportString`; identical in every build |
+| text | `SVG`, `Base64`, `ExpressionJSON`, `Table`, `CSV`, `TSV` | produced by `ExportString`; identical in every build |
 | raster | `PNG`, `JPEG`/`JPG`, `GIF`, `BMP`, `TIFF`/`TIF`, `PNM` | the SVG is rendered with jsvg and encoded with ImageIO; **needs AWT** |
 
 - An SVG is written as a standalone document, with an XML declaration and without the
@@ -568,7 +569,7 @@ JRELEASER_GITHUB_TOKEN=<token> mvn jreleaser:full-release                   # pu
 - **Raster formats are limited to the ImageIO writers on the classpath.** WebP, TGA, ICO and PSD
   can be imported through `matheclipse-image`'s plug-ins, but not written.
 - **`-format` covers the text formats `ExportString` implements**: SVG, Base64, ExpressionJSON,
-  Table. CSV and TSV need `matheclipse-dataset`, which the console does not include.
+  Table, CSV, TSV.
 - **An optional value is taken greedily**: `-print all` and `-timeout s value` take the next
   token when it does not start with `-`, even after the script file.
 - **The kernel link is not WSTP.** `-wstp` speaks Symja's own framing (a type byte, a length and a

@@ -275,4 +275,29 @@ public class SymjaScriptTest {
     Path file = script(directory, "late2.wls", "2 + 2\n");
     assertEquals("4", run("-print", "all", file.toString()).out.trim());
   }
+
+  /** Dataset and its queries, and reading a CSV file, live in matheclipse-dataset. */
+  @Test
+  public void datasetQueriesAndCsvFiles(@TempDir Path directory) throws IOException {
+    Path csv = script(directory, "towns.csv", "town,height\nAlm,1210\nSee,430\n");
+    Path file = script(directory, "dataset.wls", String.join("\n", //
+        "ds = Dataset[{<|\"town\"->\"Alm\",\"height\"->1210|>,<|\"town\"->\"See\",\"height\"->430|>}];", //
+        "Print[ds[Total, \"height\"]];", //
+        "Print[Normal[ds[All, \"town\"]]];", //
+        "rows = Import[\"" + csv.toString().replace("\\", "/") + "\", \"CSV\"];", //
+        "Print[Head[rows]];", //
+        ""));
+    Run result = run("-script", file.toString());
+    assertEquals(0, result.status, result.out);
+    assertEquals("1640\n{Alm,See}\nDataset", result.out.trim());
+  }
+
+  /** <code>-format CSV</code> writes the rows of a dataset under its column names. */
+  @Test
+  public void csvFormat() {
+    Run result =
+        run("-code", "Dataset[{<|\"a\"->1,\"b\"->2|>,<|\"a\"->3,\"b\"->4|>}]", "-format", "CSV");
+    assertEquals(0, result.status, result.out);
+    assertEquals("a,b\n1,2\n3,4", result.out.trim());
+  }
 }

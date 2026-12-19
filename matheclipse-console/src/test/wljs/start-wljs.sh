@@ -35,7 +35,7 @@ done
 
 if $build; then
   echo ">> building symja (parser, core) in $SYMJA_DIR"
-  (cd "$SYMJA_DIR/symja_android_library" && mvn -o -q install -pl matheclipse-parser,matheclipse-core,matheclipse-image,matheclipse-graphtheory -am -DskipTests)
+  (cd "$SYMJA_DIR/symja_android_library" && mvn -o -q install -pl matheclipse-parser,matheclipse-core,matheclipse-image,matheclipse-graphtheory,matheclipse-internal,matheclipse-dataset -am -DskipTests)
   echo ">> building the console in $CONSOLE_DIR"
   (cd "$CONSOLE_DIR" && mvn -o -q package -DskipTests)
 fi

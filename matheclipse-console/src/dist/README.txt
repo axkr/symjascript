@@ -186,8 +186,8 @@ Make the file executable with chmod +x and run it directly.
 Output formats
 --------------
 
--format SVG, Base64, ExpressionJSON and Table are produced by the engine itself
-and work in every build.
+-format SVG, Base64, ExpressionJSON, Table, CSV and TSV are produced by the
+engine itself and work in every build.
 
 -format PNG, JPEG (JPG), GIF, BMP, TIFF (TIF) and PNM rasterise the picture
 first, which needs AWT. That is available here, in the jar. The native build

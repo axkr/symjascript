@@ -51,6 +51,7 @@ import org.matheclipse.core.interfaces.IASTAppendable;
 import org.matheclipse.core.interfaces.IExpr;
 import org.matheclipse.core.interfaces.ISymbol;
 import org.matheclipse.core.io.link.KernelLinkServer;
+import org.matheclipse.dataset.DatasetInit;
 import org.matheclipse.graphtheory.GraphTheoryInit;
 import org.matheclipse.image.ImageInit;
 import org.matheclipse.internal.InternalInit;
@@ -182,6 +183,9 @@ public class SymjaScript {
     ImageInit.init();
     // Internal`Bag, Internal`LocalizedBlock, ... live in matheclipse-internal
     InternalInit.init();
+    // Dataset, SemanticImport, CSV and TSV, CountryData, ... live in matheclipse-dataset; it
+    // registers the file functions only if FILESYSTEM_ENABLED is already set
+    DatasetInit.init();
 
     if (isKernelLink(args)) {
       return runKernelLink();
@@ -577,9 +581,9 @@ public class SymjaScript {
         .append(lineSeparator);
     msg.append("  -format <type>              write the result to stdout as SVG, Base64,")
         .append(lineSeparator);
-    msg.append("                              ExpressionJSON, Table, or a raster format such as")
+    msg.append("                              ExpressionJSON, Table, CSV, TSV, or a raster format")
         .append(lineSeparator);
-    msg.append("                              PNG/JPEG/GIF/BMP/TIFF/PNM (raster needs AWT)")
+    msg.append("                              such as PNG/JPEG/GIF/BMP/TIFF/PNM (raster needs AWT)")
         .append(lineSeparator);
     msg.append("  -charset <encoding>         encoding for the output and for reading the script")
         .append(lineSeparator);
@@ -1330,17 +1334,18 @@ public class SymjaScript {
   }
 
   /**
-   * Formats that {@code ExportString} produces as text, so they need nothing beyond
-   * matheclipse-core and behave identically on the JVM and in a native image.
+   * Formats that {@code ExportString} produces as text, so they behave identically on the JVM and
+   * in a native image.
    *
    * <p>
    * This is the verified set, not everything {@code Extension} names. CSV and TSV route through
-   * {@code TableFormatIO}, which matheclipse-dataset supplies and this console does not depend on;
-   * JSON, RawJSON, String, Text, WXF, DOT and GraphML have no {@code ExportString} branch at all
-   * and return the call unevaluated. Adding any of them means adding the module or the branch first
-   * - do not just put the name back in this list.
+   * {@code TableFormatIO}, which matheclipse-dataset supplies; JSON, RawJSON, String, Text,
+   * WXF, DOT and GraphML have no {@code ExportString} branch at all and return the call
+   * unevaluated. Adding any of them means adding the branch first - do not just put the name back
+   * in this list.
    */
-  private static final String[] TEXT_FORMATS = {"SVG", "BASE64", "EXPRESSIONJSON", "TABLE"};
+  private static final String[] TEXT_FORMATS =
+      {"SVG", "BASE64", "EXPRESSIONJSON", "TABLE", "CSV", "TSV"};
 
   /**
    * Raster formats. These rasterise the SVG through AWT, which is unavailable in a native image on

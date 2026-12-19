@@ -14,7 +14,7 @@ set "SYMJASCRIPT=%CONSOLE_DIR%\target\appassembler\bin\symjascript.bat"
 
 if "%~1"=="--build" (
   pushd "%SYMJA_DIR%\symja_android_library" || exit /b 1
-  call mvn -o -q install -pl matheclipse-parser,matheclipse-core,matheclipse-image,matheclipse-graphtheory -am -DskipTests || exit /b 1
+  call mvn -o -q install -pl matheclipse-parser,matheclipse-core,matheclipse-image,matheclipse-graphtheory,matheclipse-internal,matheclipse-dataset -am -DskipTests || exit /b 1
   popd
   pushd "%CONSOLE_DIR%" || exit /b 1
   call mvn -o -q package -DskipTests || exit /b 1
