@@ -194,10 +194,10 @@
 			</exclusions>
 		</dependency>
 
-		<!-- Dataset[...] and its queries, SemanticImport, CSV and TSV for
-			Import/Export, XLSX for Import, CountryData and CityData: core owns the
-			symbols, this module implements them (DatasetInit.init()). Its log4j
-			backend is left out, as above. -->
+		<!-- Dataset[...] and its queries, SemanticImport, CSV, TSV and XLSX
+			for Import/Export, CountryData and CityData: core owns the symbols, this
+			module implements them (DatasetInit.init()). Its log4j backend is left
+			out, as above. -->
 		<dependency>
 			<groupId>org.matheclipse</groupId>
 			<artifactId>matheclipse-dataset</artifactId>
